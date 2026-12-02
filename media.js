@@ -14,7 +14,8 @@ window.MEDIA = {
       "ai work/Video/Bus/Image_web/3.jpg",
       "ai work/Video/Bus/Image_web/4.jpg",
       "ai work/Video/Bus/Image_web/5.jpg",
-      "ai work/Video/Bus/Image_web/6.jpg"
+      "ai work/Video/Bus/Image_web/6.jpg",
+      "ai work/Video/Bus/Image/N03VER_previs_FULL_0001-0500.mp4"
     ],
   },
   "Video/Cow": {

@@ -78,6 +78,14 @@ const MY_WORKS = [
     tools: ["Midjourney"],
     desc: "",
   },
+  {
+    title: "Bus",
+    type: "video",
+    year: 2026,
+    folder: "Video/Bus", // ai work/Video/Bus — 메인 영상 2개(위아래로 표시) + Image 폴더 사진·영상
+    tools: ["Midjourney", "Dreamina", "Premiere Pro"],
+    desc: "",
+  },
 ];
 
 // 툴 이름 → 아이콘 (assets/icons). 새 툴을 쓰면 아이콘 파일을 넣고 여기에 한 줄 추가
