@@ -607,6 +607,9 @@ dialog::backdrop { background: rgba(20, 20, 20, 0.35); }
 /* 영상 칸을 실제 영상 크기에 맞춰 조절 바가 영상 위에 붙도록 */
 .detail-media video { width: auto; max-width: 100%; align-self: center; background: #000; }
 .detail:focus { outline: none; }
+/* 메인 영상이 여러 개: 위에서부터 차례로 쌓고(가운데 정렬 시 위가 잘림) 왼쪽 칸 안에서 스크롤 */
+.detail-media.is-multi { justify-content: flex-start; }
+.detail-media.is-multi video { width: 100%; } /* 해상도가 낮은 영상도 같은 폭으로 */
 .detail-media.has-more img { height: auto; }
 /* ---------- 이미지 폼 (ai work/Image 작품) ---------- */
 .detail.is-image .detail-media { position: relative; align-items: center; overflow: hidden; }

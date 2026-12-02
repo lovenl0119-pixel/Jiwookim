@@ -403,19 +403,27 @@
 
     const extra = (w.images || []).map((src) => `<img src="${src}" alt="${esc(w.title)} 추가 이미지" />`).join("");
     media.classList.toggle("has-more", !!extra);
+    // 메인 영상이 여러 개면 위아래로 모두 표시
+    const mains = isVideoForm(w) ? (w.videos?.length ? w.videos : w.video ? [w.video] : []) : [];
+    media.classList.toggle("is-multi", mains.length > 1);
     media.innerHTML =
-      (isVideoForm(w) && w.video
-        ? `<video src="${w.video}"${w.src ? ` poster="${w.src}"` : ""} controls autoplay muted loop playsinline aria-label="${esc(w.title)}"></video>`
+      (mains.length
+        ? mains
+            .map(
+              (v, i) =>
+                `<video src="${v}"${i === 0 && w.src ? ` poster="${w.src}"` : ""} controls autoplay muted loop playsinline aria-label="${esc(w.title)}${mains.length > 1 ? ` 영상 ${i + 1}` : ""}"></video>`
+            )
+            .join("")
         : `<img src="${w.src}" alt="${esc(w.title)}" />`) + extra;
     media.scrollTop = 0;
     // 영상을 못 불러오면 이유를 화면에 표시
-    $("video", media)?.addEventListener("error", (e) => {
+    $$("video", media).forEach((el) => el.addEventListener("error", (e) => {
       const err = e.target.error;
       media.insertAdjacentHTML(
         "beforeend",
-        `<p class="media-error">영상을 재생할 수 없습니다 (${err ? `code ${err.code}` : "unknown"}) — ${esc(decodeURI(w.video))}</p>`
+        `<p class="media-error">영상을 재생할 수 없습니다 (${err ? `code ${err.code}` : "unknown"}) — ${esc(decodeURI(el.getAttribute("src")))}</p>`
       );
-    });
+    }));
 
     $("#prev").disabled = list.length < 2;
     $("#next").disabled = list.length < 2;

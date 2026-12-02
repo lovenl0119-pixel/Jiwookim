@@ -2,8 +2,8 @@
   ai work 폴더를 읽어서 사이트용 미디어 목록(media.js)을 만듭니다.
 
   [영상 작품]  ai work/Video/<작품명>/
-                ├─ <영상>.mp4                 메인 영상 (_web 이 붙은 파일 우선)
-                ├─ thumb.png                  (선택) 아카이브·커버 썸네일(웹용 1600px로 변환). 없으면 영상 첫 장면
+                ├─ <영상>.mp4                 메인 영상 (여러 개면 이름 순서대로 모두 표시, _web 이 붙은 파일 우선)
+                ├─ thumb.png                  (선택) 아카이브·커버 썸네일(웹용 1600px로 변환). 없으면 첫 영상의 장면
                 └─ Image/1.png, 2.png, 3.mp4… 상세 화면 오른쪽 패널 (숫자 오름차순, 영상도 가능)
 
   [이미지 작품] ai work/Image/<작품명>/  ·  ai work/Aesthetic/<작품명>/  ·  ai work/Design/<작품명>/ (형태 동일)
@@ -80,9 +80,11 @@ function Convert-Gallery([System.IO.FileInfo[]]$files, [string]$outDir, [string]
 # 사이트 경로("ai work/...") → 실제 파일 경로
 function Resolve-SitePath([string]$rel) { Join-Path $root ($rel -replace '/', '\') }
 
-function Format-Entry([string]$key, [string]$kind, $video, $thumb, $gallery) {
+function Format-Entry([string]$key, [string]$kind, $video, $thumb, $gallery, $videos = @()) {
   $gl = ($gallery | ForEach-Object { "      " + (ConvertTo-JsString $_) }) -join ",`n"
-  "  $(ConvertTo-JsString $key): {`n    kind: $(ConvertTo-JsString $kind),`n    video: $(ConvertTo-JsString $video),`n    thumb: $(ConvertTo-JsString $thumb),`n    gallery: [`n$gl`n    ],`n  }"
+  # 메인 영상이 2개 이상이면 videos 목록도 기록 (상세 화면에 위아래로 모두 표시)
+  $vl = if (@($videos).Count -gt 1) { "    videos: [`n" + ((@($videos) | ForEach-Object { "      " + (ConvertTo-JsString $_) }) -join ",`n") + "`n    ],`n" } else { "" }
+  "  $(ConvertTo-JsString $key): {`n    kind: $(ConvertTo-JsString $kind),`n    video: $(ConvertTo-JsString $video),`n$vl    thumb: $(ConvertTo-JsString $thumb),`n    gallery: [`n$gl`n    ],`n  }"
 }
 
 $entries = @()
@@ -93,9 +95,11 @@ foreach ($dir in @(if (Test-Path $videoRoot) { Get-ChildItem $videoRoot -Directo
   $rel = "ai work/Video/$($dir.Name)"
   $files = Get-ChildItem $dir.FullName -File
 
-  $videos = $files | Where-Object Extension -match $VID | Sort-Object { Get-NaturalKey $_.Name }
-  $video = $videos | Where-Object BaseName -like '*_web' | Select-Object -First 1
-  if (-not $video) { $video = $videos | Select-Object -First 1 }
+  # 메인 영상: 폴더 안의 mp4 전부(이름 오름차순). "X_web.mp4"가 있으면 원본 "X.mp4" 대신 사용
+  $all = @($files | Where-Object Extension -match $VID | Sort-Object { Get-NaturalKey $_.Name })
+  $webNames = @($all | Where-Object BaseName -like '*_web' | ForEach-Object { $_.BaseName -replace '_web$', '' })
+  $videos = @($all | Where-Object { $_.BaseName -like '*_web' -or $webNames -notcontains $_.BaseName })
+  $video = $videos | Select-Object -First 1
 
   $gallery = @()
   $imgDir = Get-ChildItem $dir.FullName -Directory | Where-Object Name -in 'Image', 'Images' | Select-Object -First 1
@@ -106,10 +110,20 @@ foreach ($dir in @(if (Test-Path $videoRoot) { Get-ChildItem $videoRoot -Directo
 
   $thumb = $null
   $thumbSrc = $files | Where-Object { $_.BaseName -eq 'thumb' -and $_.Extension -match $IMG } | Select-Object -First 1
-  if ($thumbSrc) { Save-WebJpg $thumbSrc.FullName (Join-Path $dir.FullName 'thumb_web.jpg') 1600; $thumb = "$rel/thumb_web.jpg" }
+  $thumbOut = Join-Path $dir.FullName 'thumb_web.jpg'
+  if ($thumbSrc) { Save-WebJpg $thumbSrc.FullName $thumbOut 1600; $thumb = "$rel/thumb_web.jpg" }
+  elseif ($video) {
+    # thumb.png가 없으면 첫 영상 장면으로 썸네일 생성 (작품을 열 때 확대 전환에 필요)
+    if (-not (Test-UpToDate $thumbOut $video)) {
+      $tmp = Join-Path $env:TEMP "sync-media-frame.bmp"
+      Save-VideoFrame $video.FullName $tmp 1600
+      Save-WebJpg $tmp $thumbOut 1600; Remove-Item $tmp -Force -Confirm:$false
+    }
+    $thumb = "$rel/thumb_web.jpg"
+  }
 
-  $entries += Format-Entry "Video/$($dir.Name)" 'video' $(if ($video) { "$rel/$($video.Name)" }) $thumb $gallery
-  "[영상] {0}: video={1}, thumb={2}, 패널={3}" -f $dir.Name, $(if ($video) { $video.Name } else { '-' }), $(if ($thumbSrc) { $thumbSrc.Name } else { '-' }), $gallery.Count
+  $entries += Format-Entry "Video/$($dir.Name)" 'video' $(if ($video) { "$rel/$($video.Name)" }) $thumb $gallery @($videos | ForEach-Object { "$rel/$($_.Name)" })
+  "[영상] {0}: video={1}, thumb={2}, 패널={3}" -f $dir.Name, $(if ($videos.Count) { ($videos | ForEach-Object Name) -join ' + ' } else { '-' }), $(if ($thumbSrc) { $thumbSrc.Name } elseif ($video) { '첫 영상 장면' } else { '-' }), $gallery.Count
 }
 
 # ---------- 이미지 폼 작품: ai work/Image · Aesthetic · Design/<작품명> ----------

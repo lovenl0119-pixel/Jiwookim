@@ -1,5 +1,22 @@
 // 자동 생성 파일 — 직접 수정하지 마세요. tools/sync-media.ps1 을 실행하면 다시 만들어집니다.
 window.MEDIA = {
+  "Video/Bus": {
+    kind: "video",
+    video: "ai work/Video/Bus/동영상 1 (1).mp4",
+    videos: [
+      "ai work/Video/Bus/동영상 1 (1).mp4",
+      "ai work/Video/Bus/동영상 1 (2).mp4"
+    ],
+    thumb: "ai work/Video/Bus/thumb_web.jpg",
+    gallery: [
+      "ai work/Video/Bus/Image_web/1.jpg",
+      "ai work/Video/Bus/Image_web/2.jpg",
+      "ai work/Video/Bus/Image_web/3.jpg",
+      "ai work/Video/Bus/Image_web/4.jpg",
+      "ai work/Video/Bus/Image_web/5.jpg",
+      "ai work/Video/Bus/Image_web/6.jpg"
+    ],
+  },
   "Video/Cow": {
     kind: "video",
     video: "ai work/Video/Cow/Cow_web.mp4",

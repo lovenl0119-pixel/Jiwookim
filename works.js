@@ -129,6 +129,7 @@ const withMedia = (w) => {
   return {
     ...w,
     video: w.video || m.video || undefined,
+    videos: w.videos || m.videos || [], // 메인 영상이 여러 개인 작품 (위아래로 모두 표시)
     thumb: w.thumb || m.thumb || undefined,
     gallery: w.gallery || m.gallery || [],
     form: m.kind || undefined, // "video" | "image" — 상세 화면 형태
@@ -155,6 +156,7 @@ window.WORKS = [...MY_WORKS, ...AUTO_WORKS, ...(SHOW_SAMPLES ? SAMPLE_WORKS : []
   ...w,
   no: String(i + 1).padStart(3, "0"),
   video: path(w.video),
+  videos: (w.videos || []).map(path),
   thumb: path(w.thumb) || (w.id ? u(w.id, 600) : ""),
   src: path(w.src) || (w.id ? u(w.id, 2000) : path(w.thumb) || ""),
   images: (w.images || []).map(path),
