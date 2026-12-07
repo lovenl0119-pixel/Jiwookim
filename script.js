@@ -395,7 +395,7 @@
     $("#detail-gallery").innerHTML = (w.gallery || [])
       .map((src, i) =>
         isVid(src)
-          ? `<video src="${src}" autoplay muted loop playsinline controls aria-label="${esc(w.title)} 영상 ${i + 1}"></video>`
+          ? `<video src="${src}#t=0.1" preload="metadata" muted loop playsinline controls aria-label="${esc(w.title)} 영상 ${i + 1}"></video>`
           : `<img src="${src}" alt="${esc(w.title)} 이미지 ${i + 1}" loading="lazy" decoding="async" />`
       )
       .join("");
@@ -411,7 +411,7 @@
         ? mains
             .map(
               (v, i) =>
-                `<video src="${v}"${i === 0 && w.src ? ` poster="${w.src}"` : ""} controls autoplay muted loop playsinline aria-label="${esc(w.title)}${mains.length > 1 ? ` 영상 ${i + 1}` : ""}"></video>`
+                `<video src="${v}"${i === 0 && w.src ? ` poster="${w.src}"` : ""} controls preload="metadata" muted loop playsinline aria-label="${esc(w.title)}${mains.length > 1 ? ` 영상 ${i + 1}` : ""}"></video>`
             )
             .join("")
         : `<img src="${w.src}" alt="${esc(w.title)}" />`) + extra;
@@ -439,7 +439,7 @@
   function viewerItem(w, i) {
     const src = w.gallery[i];
     return /\.(mp4|webm)$/i.test(src)
-      ? `<video src="${src}" autoplay muted loop playsinline controls aria-label="${esc(w.title)} ${i + 1}"></video>`
+      ? `<video src="${src}#t=0.1" preload="metadata" muted loop playsinline controls aria-label="${esc(w.title)} ${i + 1}"></video>`
       : `<img src="${src}" alt="${esc(w.title)} ${i + 1} / ${w.gallery.length}" />`;
   }
 
