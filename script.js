@@ -78,7 +78,7 @@
    * 작품마다 큰 이미지 + 옆에 제목·툴·인트로 설명 (좌우 번갈아 배치) */
   function exItem(w, i) {
     const n = String(i + 1).padStart(2, "0");
-    const lines = String(w.intro || w.desc || "").split("\n").filter(Boolean);
+    const lines = String(w.intro || w.desc || "").split("\n");
     const txt = (html, k) => `<div class="ex-line" style="--i:${k}">${html}</div>`;
     let k = 0;
     return `

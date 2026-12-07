@@ -392,6 +392,7 @@ html.lock-scroll body { overflow: hidden; height: 100%; overscroll-behavior: non
 }
 .ex-desc p { margin: 0; }
 .ex-desc p + p { margin-top: 0.55em; }
+.ex-desc p:empty { height: 0.55em; }
 .ex-note { margin: 0; font: 400 10.5px/1.6 var(--sans); color: var(--muted); word-break: keep-all; }
 .ex-open {
   align-self: flex-start;
@@ -527,6 +528,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 }
 .cover-text.is-long p { white-space: nowrap; }
 .cover-text.is-long p + p { margin-top: 0.6em; }
+/* 빈 줄(
+
+)은 문단 사이를 한 줄 띄움 */
+.cover-text p:empty { height: 0.6em; }
 /* 아주 좁은 화면(모바일)에서는 한 줄에 다 들어가지 않으므로 자연스럽게 줄바꿈 */
 @media (max-width: 760px) {
   .cover-text.is-long { width: 86vw; }
